@@ -1,0 +1,51 @@
+<?php
+  $no = $_GET["no"];				//$no ← スイッチ番号
+  $postno = $_POST["no"];
+  if(!isset($_GET["no"])){
+      $no = $postno;
+  }
+
+  //MySQLに接続するためのパラメタ
+  $server = "database-1.cb35tc19f9kg.ap-northeast-1.rds.amazonaws.com";
+  $username = "admin";
+  $password = "Iwasaki3";
+  $database = "taiken";
+
+  //JSON形式で出力する事を宣言
+  header("Content-type: text/html; charset=utf-8");
+
+  //MySQLに接続
+  $db = new mysqli($server, $username, $password, $database);
+
+  //$stmt ← 実行するSQL文(パラメタ部分がないので?はなし)
+  $stmt = $db->prepare("select * from robot where no=?");
+  $stmt->bind_param('i', $no);
+  
+  //SQL文を実行させる
+  $stmt->execute();
+  $res = $stmt->get_result();         //結果を$resにまとめて格納
+  
+  $ary = [];  //$ary ← 空配列
+  while($row = $res->fetch_assoc()){  //$resから１レコードずつ取り出し
+      if($row["flg"] == 1){
+          //DBからフラグを削除
+          //$stmt ← 実行するSQL文(パラメタ部分がないので?はなし)
+          $stmt = $db->prepare("update robot set flg=0 where no=?");
+          $stmt->bind_param('i', $no);
+          //SQL文を実行させる
+          $stmt->execute();
+	  echo 'on';
+      }else if($postno > 0){
+          //DBからフラグを削除
+          //$stmt ← 実行するSQL文(パラメタ部分がないので?はなし)
+          $stmt = $db->prepare("update robot set flg=1 where no=?");
+          $stmt->bind_param('i', $no);
+          //SQL文を実行させる
+          $stmt->execute();
+	  echo '<html><body><h1>Your Robot NO is '.$no.'</h1></body></html>';
+      }
+  }
+  
+  //MySQLから切断する
+  $db->close();
+?>
